@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Impacto | ODS Inovação</title>
+    <style>
+        :root {
+            --primary-green: #2E7D32;
+            --light-green: #E8F5E9;
+            --dark-green: #1B5E20;
+            --text-color: #333;
+            --white: #fff;
+            --gray: #ccc;
+            --blue: #1976D2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-green);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--white);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--dark-green);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+            line-height: 1.5;
+            color: #555;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background-color: #f1f1f1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #555;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-green);
+            color: var(--white);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        textarea, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-green);
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        button.action-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary-green);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button.action-btn:hover {
+            background-color: var(--dark-green);
+        }
+
+        button.action-btn:disabled {
+            background-color: var(--gray);
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            margin-top: 24px;
+            padding: 20px;
+            background-color: var(--light-green);
+            border-radius: 8px;
+            border: 1px solid var(--primary-green);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-card h3 {
+            color: var(--dark-green);
+            margin-bottom: 10px;
+        }
+
+        .water-drop {
+            font-size: 2.5rem;
+            margin: 10px 0;
+        }
+
+        .impact-number {
+            font-size: 1.5rem;
+            color: var(--blue);
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .references {
+            max-width: 500px;
+            width: 100%;
+            background-color: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            font-size: 0.8rem;
+        }
+
+        .references h4 {
+            margin-bottom: 10px;
+            color: var(--dark-green);
+        }
+
+        .references ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .references li {
+            margin-bottom: 8px;
+        }
+
+        .references a {
+            color: var(--primary-green);
+            text-decoration: none;
+        }
+
+        .references a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Simulador de Impacto IA</h1>
+        <p class="subtitle">Descubra a estimativa do custo hídrico necessário para processar sua requisição em servidores de inteligência artificial.</p>
+
+        <div class="tabs">
+            <button class="tab-btn active" id="btnText" onclick="setMode('text')">Gerar Texto</button>
+            <button class="tab-btn" id="btnImage" onclick="setMode('image')">Gerar Imagem</button>
+        </div>
+
+        <div class="input-group">
+            <label for="promptInput">Simule seu Prompt:</label>
+            <textarea id="promptInput" placeholder="Exemplo: Faça um resumo da primeira temporada de Game of Thrones." oninput="checkInput()"></textarea>
+            
+            <!-- Opções exclusivas para texto -->
+            <div id="textOptions">
+                <div class="char-counter"><span id="charCount">0</span> caracteres</div>
+            </div>
+
+            <!-- Opções exclusivas para imagem -->
+            <div id="imageOptions" style="display: none; margin-top: 15px;">
+                <label for="imageCount">Quantas imagens a IA vai gerar?</label>
+                <input type="number" id="imageCount" value="1" min="1" max="100" oninput="checkInput()">
+            </div>
+        </div>
+
+        <button class="action-btn" id="calcBtn" onclick="calculateImpact()" disabled>Simular Impacto</button>
+
+        <div class="result-card" id="resultCard">
+            <div class="water-drop">💧</div>
+            <h3>Custo Hídrico Estimado</h3>
+            <div class="impact-number" id="waterAmount"></div>
+            <p id="resultText" style="font-size: 0.9rem; margin-bottom: 0; color: #333;"></p>
+            <p id="calcExplanation" style="font-size: 0.75rem; color: #777; margin-top: 15px; text-align: left;"></p>
+        </div>
+    </div>
+
+    <div class="references">
+        <h4>Fontes e Referências:</h4>
+        <ul>
+            <li><a href="https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference" target="_blank">1. Google Cloud: Measuring the environmental impact of AI inference.</a></li>
+            <li><a href="https://revistagalileu.globo.com/tecnologia/noticia/2025/08/quanta-agua-voce-gasta-quando-da-um-comando-para-a-ia-o-google-estimou.ghtml" target="_blank">2. Revista Galileu: Quanta água você gasta quando dá um comando para a IA? O Google estimou.</a></li>
+            <li><a href="https://ebaconline.com.br/blog/o-custo-invisvel-das-ias-cada-imagem-gerada-consome-at-3-litros-de-gua" target="_blank">3. EBAC: Cada imagem gerada consome até 3 litros de água.</a></li>
+        </ul>
+    </div>
+
+    <script>
+        let currentMode = 'text';
+
+        // Alterna entre o modo Texto e Imagem
+        function setMode(mode) {
+            currentMode = mode;
+            
+            // Atualiza botões
+            document.getElementById('btnText').classList.toggle('active', mode === 'text');
+            document.getElementById('btnImage').classList.toggle('active', mode === 'image');
+            
+            // Atualiza campos visíveis
+            document.getElementById('textOptions').style.display = mode === 'text' ? 'block' : 'none';
+            document.getElementById('imageOptions').style.display = mode === 'image' ? 'block' : 'none';
+            
+            // Limpa os campos de input e esconde o resultado anterior
+            const promptInput = document.getElementById('promptInput');
+            promptInput.value = '';
+            document.getElementById('imageCount').value = '1';
+            document.getElementById('resultCard').style.display = 'none';
+            
+            // Atualiza placeholder do prompt
+            if(mode === 'text') {
+                promptInput.placeholder = "Exemplo: Faça um resumo da primeira temporada de Game of Thrones.";
+            } else {
+                promptInput.placeholder = "Exemplo: Crie um logotipo para uma hamburgueria.";
+            }
+            
+            checkInput();
+        }
+
+        // Verifica se há texto para habilitar o botão
+        function checkInput() {
+            const text = document.getElementById('promptInput').value;
+            const imgCount = document.getElementById('imageCount').value;
+            const btn = document.getElementById('calcBtn');
+            
+            document.getElementById('charCount').innerText = text.length;
+            
+            if (currentMode === 'text') {
+                btn.disabled = text.trim().length === 0;
+            } else {
+                btn.disabled = text.trim().length === 0 || imgCount < 1;
+            }
+        }
+
+        // Calcula o impacto baseado no modo selecionado
+        function calculateImpact() {
+            const textLength = document.getElementById('promptInput').value.length;
+            const imageCount = parseInt(document.getElementById('imageCount').value) || 1;
+            const resultCard = document.getElementById('resultCard');
+            const waterAmountDisplay = document.getElementById('waterAmount');
+            const resultText = document.getElementById('resultText');
+            const calcExplanation = document.getElementById('calcExplanation');
+
+            let totalWaterMl = 0;
+
+            if (currentMode === 'text') {
+                // Cálculo didático para texto: ~0.15 ml por caractere
+                totalWaterMl = textLength * 0.15;
+                resultText.innerHTML = `Processar este prompt de texto consumiria este volume de água nos data centers.`;
+            } else {
+                // Cálculo dinâmico para imagem: Custo base + Custo por detalhamento do prompt
+                const baseWaterPerImageMl = 1500; // 1.5 Litros base
+                const waterPerCharMl = 5; // 5 ml por caractere do prompt
+                
+                const costPerImage = baseWaterPerImageMl + (textLength * waterPerCharMl);
+                totalWaterMl = costPerImage * imageCount;
+                
+                resultText.innerHTML = `Gerar <strong>${imageCount} imagem(ns)</strong> com este nível de detalhe consumiria aproximadamente este volume de água.`;
+            }
+            
+            calcExplanation.innerHTML = `*O cálculo é apenas uma estimativa.`;
+
+            // Formatação para exibir Litros ou ml
+            let waterDisplay = "";
+            if (totalWaterMl >= 1000) {
+                const totalWaterLiters = (totalWaterMl / 1000).toFixed(2).replace('.00', '');
+                waterDisplay = `${totalWaterLiters} Litros`;
+            } else {
+                waterDisplay = `${totalWaterMl.toFixed(1)} ml`;
+            }
+
+            waterAmountDisplay.innerText = waterDisplay;
+            resultCard.style.display = "block";
+        }
+    </script>
+</body>
+</html>
